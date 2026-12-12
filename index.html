@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI receptionist demo</title>
+<meta name="claude:search" content="An interactive demo of an AI receptionist chatbot for dental clinics and coaching centres. Visitors chat with the bot, ask about timings, treatments, courses and fees, and book an appointment or demo class, while an owner panel beside it shows captured leads and top questions live. Looks like a WhatsApp-style phone chat next to a lead dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--g:#00463c;--g2:#0b5c50;--lime:#e6f5c8;--coral:#ff6f59;--bg:light-dark(#ffffff,#0c1613);--ink:light-dark(#10201c,#e8efec);--mute:light-dark(#4d5f5a,#a9bbb5);--line:light-dark(#dfe7e4,#233530);--card:light-dark(#f4f7f6,#13211d);--chat:light-dark(#eef3ef,#0f1b18);--me:light-dark(#d6f2c4,#1f4a2c);--bot:light-dark(#ffffff,#1a2a26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{font-family:"Inter Tight",sans-serif;font-weight:700;font-size:18px}
+.brand span{color:var(--lime)}
+.pick{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--lime)}
+.pick select{min-height:44px;border-radius:10px;border:1px solid #2f7d6f;background:#06352e;color:#fff;padding:0 12px;font-size:16px;max-width:100%}
+.hero{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:flex-end;justify-content:space-between;padding:20px 0 28px}
+.hero h1{font-size:clamp(32px,4.4vw,50px);max-width:760px}
+.hero p{margin:12px 0 0;color:var(--lime);max-width:640px;font-size:17px}
+.status{display:inline-flex;gap:8px;align-items:center;background:#06352e;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:#7be37b}
+.dot.off{background:var(--coral)}
+</style>
+<header class="top">
+<div class="wrap">
+<div class="bar">
+<div class="brand">Sireesha <span>AI Receptionist</span></div>
+<label class="pick" for="biz">Demo prepared for
+<select id="biz"></select>
+</label>
+</div>
+<div class="hero">
+<div>
+<h1 id="headline">Every patient question answered in seconds, day or night.</h1>
+<p id="sub">Try it yourself: chat on the left as if you were a customer. On the right, see what the owner receives.</p>
+</div>
+<div class="status" id="status"><span class="dot"></span><span>Checking timings…</span></div>
+</div>
+</div>
+</header>
+
+<style>
+.main{background:var(--g);padding-bottom:40px}
+.grid{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.phone{background:var(--chat);border-radius:24px;overflow:hidden;border:6px solid #062e28;display:flex;flex-direction:column;height:640px;max-height:80vh;min-height:520px}
+.ph{background:var(--g2);color:#fff;padding:12px 16px;display:flex;gap:12px;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--g);display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.ph b{display:block;font-size:15px;line-height:1.2}
+.ph small{font-size:12px;color:var(--lime)}
+.msgs{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:8px;scroll-behavior:smooth}
+.m{max-width:85%;padding:9px 12px;border-radius:14px;font-size:15px;line-height:1.45;white-space:pre-line;box-shadow:0 1px 1px rgba(0,0,0,.06);animation:pop .18s ease-out}
+.m.b{align-self:flex-start;background:var(--bot);border-top-left-radius:4px}
+.m.u{align-self:flex-end;background:var(--me);border-top-right-radius:4px}
+.m time{display:block;font-size:11px;color:var(--mute);text-align:right;margin-top:2px}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:var(--bot);border-radius:14px;padding:12px 14px;display:flex;gap:4px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,60%,100%{opacity:.3}30%{opacity:1}}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 12px;border-top:1px solid var(--line)}
+.chips button{flex:none;min-height:40px;border-radius:999px;border:1px solid var(--g2);background:var(--bg);color:var(--ink);padding:0 14px;cursor:pointer;font-size:14px}
+.chips button:hover{background:var(--lime);color:var(--g)}
+.inp{display:flex;gap:8px;padding:10px 12px;background:var(--bg)}
+.inp input{flex:1;min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;font-size:16px}
+.inp button{min-width:44px;min-height:44px;border-radius:50%;border:0;background:var(--g2);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center}
+</style>
+<main class="main">
+<div class="wrap grid">
+<section aria-label="Customer chat">
+<div class="phone">
+<div class="ph"><div class="av" id="av">S</div><div><b id="bname">Clinic</b><small id="bsub">AI receptionist · replies instantly</small></div></div>
+<div class="msgs" id="msgs" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form class="inp" id="form">
+<label for="q" style="position:absolute;left:-9999px">Type a message</label>
+<input id="q" autocomplete="off" placeholder="Type a message…">
+<button type="submit" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+</form>
+</div>
+</section>
+
+<style>
+.owner{background:var(--bg);border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:20px}
+.oh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.oh h2{font-size:24px}
+.oh span{font-size:13px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.st{background:var(--card);border-radius:14px;padding:14px}
+.st b{display:block;font-family:"Inter Tight",sans-serif;font-size:34px;line-height:1}
+.st small{font-size:13px;color:var(--mute)}
+.st.hot b{color:var(--coral)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.st b{font-size:28px}}
+.two h3{font-size:16px;margin-bottom:10px}
+.leads{display:flex;flex-direction:column;gap:10px}
+.lead{border:1px solid var(--line);border-radius:14px;padding:12px 14px;animation:pop .25s ease-out}
+.lead .r{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lead b{font-size:15px}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:var(--lime);color:var(--g)}
+.tag.u{background:var(--coral);color:#fff}
+.lead p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+.lead .sent{font-size:12px;color:var(--g2);font-weight:600;margin-top:6px}
+.empty{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:14px;padding:16px}
+.bars{display:flex;flex-direction:column;gap:8px}
+.bar1{font-size:14px}
+.bar1 .t{display:flex;justify-content:space-between}
+.bar1 .tr{height:8px;background:var(--card);border-radius:4px;margin-top:4px;overflow:hidden}
+.bar1 .tr i{display:block;height:100%;background:var(--g2);border-radius:4px;transition:width .3s}
+.note{font-size:13px;color:var(--mute)}
+</style>
+<section class="owner" aria-label="Owner dashboard">
+<div class="oh"><h2>What the owner sees</h2><span>Updates live as you chat</span></div>
+<div class="stats">
+<div class="st"><b id="sQ">0</b><small>questions answered</small></div>
+<div class="st"><b id="sL">0</b><small>enquiries captured</small></div>
+<div class="st hot"><b id="sA">0</b><small>after-hours chats</small></div>
+</div>
+<div class="two">
+<div><h3>New enquiries, sent to your WhatsApp</h3><div class="leads" id="leads"><div class="empty">Book an appointment in the chat, or ask something the bot can't answer. The enquiry appears here, with a summary of what the customer asked.</div></div></div>
+<div><h3>What customers ask most</h3><div class="bars" id="bars"><div class="empty">Start chatting to see topics.</div></div></div>
+</div>
+<p class="note" id="sample">Sample answers made from public information. Before going live, real prices, doctors and timings are added and checked by you.</p>
+</section>
+</div>
+</main>
+
+<style>
+.how{padding:48px 0;border-bottom:1px solid var(--line)}
+.how h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:24px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.f{background:var(--card);border-radius:16px;padding:20px}
+.f h3{font-size:18px;margin-bottom:6px}
+.f p{margin:0;font-size:15px;color:var(--mute)}
+.cta{background:var(--g);color:#fff;padding:44px 0}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.cta h2{font-size:clamp(26px,3vw,36px);max-width:680px}
+.cta p{margin:8px 0 0;color:var(--lime)}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:12px;background:var(--lime);color:var(--g);font-weight:700;text-decoration:none}
+.btn:hover{background:#fff}
+</style>
+<section class="how">
+<div class="wrap">
+<h2>What you get</h2>
+<div class="feat" id="feat"></div>
+</div>
+</section>
+<section class="cta">
+<div class="wrap">
+<div><h2 id="ctaH">Want this working for your business in 3 days?</h2><p>Built by Sireesha Dwarapu, AI engineer · WhatsApp +91 89197 80636 · dwarapusiri22@gmail.com</p></div>
+<a class="btn" id="ctaA" href="https://wa.me/918919780636">Message Sireesha on WhatsApp</a>
+</div>
+</section>
+
+<script>
+{
+const all=(o,c)=>Array(7).fill([o,c]);
+const B={
+'smile-xpressions':{n:'Smile Xpressions Multispeciality Dental Clinic',s:'Smile Xpressions',k:'dental',area:'Haralur Main Road, Ambalipura, HSR Layout, Bengaluru (1st floor, above Aria Pharmacy)',h:all(570,1230),sv:['Invisalign and clear aligners','Root canal treatment','Fillings and zirconia crowns','Wisdom tooth extraction','Dental bridges']},
+'kosmix':{n:'Kosmix Dental Clinic',s:'Kosmix Dental',k:'dental',area:'2nd floor, PP Signature, 24th Main Road, Sector 2, HSR Layout, Bengaluru',h:all(600,1290),sv:['Dental implants','Deep cleaning','Root canal treatment','Fillings and crowns']},
+'sri-satya':{n:'Sri Satya Dental Hospital',s:'Sri Satya Dental',k:'dental',area:'MVP Sector 4, near Girijan Bhavan, MVP Colony, Visakhapatnam',h:[[540,1260],[0,1440],[0,1440],[0,1440],[0,1440],[0,1440],[0,1440]],sv:['Dental implants','Braces and teeth alignment','Root canal and crowns','Laser gum treatment','Emergency pain relief']},
+'smile-shine':{n:'Smile & Shine Dental',s:'Smile & Shine',k:'dental',area:'Sector 1, MVP Colony, Visakhapatnam',h:[[600,840],[570,1260],[570,1260],[570,1260],[570,1260],[570,1260],[570,1260]],sv:['Invisalign and aligners','Composite bonding','Ceramic fillings and inlays','Root canal treatment']},
+'suraksha':{n:'Suraksha Dental Park',s:'Suraksha Dental',k:'dental',area:'MVP Double Road, MIG-55, MVP Colony, Visakhapatnam',h:[[600,780],[600,1260],[600,1260],[600,1260],[600,1260],[600,1260],[600,1260]],sv:['Root canal treatment','Scaling and fillings','Tooth extraction','Treatment under EHS'],ehs:true},
+'tap':{n:'TAP Classes',s:'TAP Classes',k:'coach',area:'Beside Shilpa Enterprises, Marathahalli Village, Bengaluru',h:[[600,1230],[960,1230],[960,1230],[960,1230],[960,1230],[960,1230],[960,1230]],sv:['School tuition (ICSE and other boards)','Maths coaching','Weekly tests and worksheets']},
+'brilliant':{n:'Brilliant Academy',s:'Brilliant Academy',k:'coach',area:'MTK Reddy Building, opposite KLM Fashion Mall, Marathahalli, Bengaluru',h:[[540,840],[420,1200],[450,1200],[450,1200],[450,1200],[450,1200],[540,1200]],sv:['JEE Main coaching','SAP training (incl. SAP FICO) with placement help','Engineering subjects coaching']},
+'prasads':{n:"Prasad's Banking SSC CAT & CDS Coaching",s:"Prasad's Coaching",k:'coach',area:'2nd floor, Krishna Towers, MTK Road, Marathahalli, Bengaluru',h:[[540,1140],[390,1200],[390,1200],[390,1200],[390,1200],[390,1200],[540,1140]],sv:['Bank exams (IBPS, SBI)','SSC CGL and CHSL','CAT and CDS','Vedic maths and aptitude']},
+'aspire':{n:'Aspire Global Education',s:'Aspire Global',k:'coach',area:'2nd floor, CRM Soubhagya Annex, Varthur Main Road, Marathahalli, Bengaluru',h:all(540,1080),sv:['IELTS','SAT and GRE','Spoken English and public speaking','Study-abroad admission help']},
+'vr-academy':{n:'V R Academy',s:'V R Academy',k:'coach',area:'2nd floor, Arunodaya Complex, Sagar Nagar, Dwaraka Nagar, Visakhapatnam',h:[[540,720],[540,1020],[540,960],[540,960],[540,960],[540,960],[540,960]],sv:['SSC CGL and CHSL','AP SI and Constable','Railway exams','Regular mock tests']},
+'dental':{n:'Your Dental Clinic',s:'Your Clinic',k:'dental',area:'your clinic address',h:[[600,780],[600,1260],[600,1260],[600,1260],[600,1260],[600,1260],[600,1260]],sv:['Root canal treatment','Implants','Braces and aligners','Cleaning and fillings']},
+'coaching':{n:'Your Coaching Centre',s:'Your Institute',k:'coach',area:'your institute address',h:[[540,780],[540,1200],[540,1200],[540,1200],[540,1200],[540,1200],[540,1200]],sv:['Competitive exam coaching','School tuition','Mock tests']}
+};
+const DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const $=id=>document.getElementById(id);
+const sel=$('biz');
+sel.innerHTML=Object.keys(B).map(k=>`<option value="${k}">${B[k].n.replace(/&/g,'&amp;')}</option>`).join('');
+let b,st,stats,topics,flow,lead,asked;
+
+const now=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Kolkata',weekday:'short',hour:'numeric',minute:'numeric',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{d:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(p.weekday),m:(+p.hour%24)*60+ +p.minute}};
+const fmt=m=>{if(m>=1440)m=1439;const h=Math.floor(m/60),mi=m%60,ap=h<12?'AM':'PM',hh=h%12||12;return hh+(mi?':'+String(mi).padStart(2,'0'):'')+' '+ap};
+const hrs=h=>!h?'Closed':(h[0]===0&&h[1]===1440)?'Open 24 hours':fmt(h[0])+' – '+fmt(h[1]);
+const isOpen=()=>{const t=now(),h=b.h[t.d];return !!h&&t.m>=h[0]&&t.m<h[1]};
+const clock=()=>new Date().toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour:'numeric',minute:'2-digit'});
+
+function load(k){
+ b=B[k]||B['dental'];sel.value=B[k]?k:'dental';
+ stats={q:0,l:0,a:0};topics={};flow=null;lead={};asked=[];
+ const den=b.k==='dental';
+ $('bname').textContent=b.n;$('av').textContent=b.s[0];
+ $('headline').textContent=den?`${b.s}: every patient question answered in seconds, day or night.`:`${b.s}: every student and parent enquiry answered instantly, even after class hours.`;
+ $('ctaH').textContent=`Want this working for ${b.s} in 3 days?`;
+ $('ctaA').href='https://wa.me/918919780636?text='+encodeURIComponent(`Hi Sireesha, I saw the AI receptionist demo for ${b.n}. I'd like to know more.`);
+ const o=isOpen(),s=$('status');
+ s.innerHTML='';const d=document.createElement('span');d.className='dot'+(o?'':' off');const t=document.createElement('span');
+ t.textContent=o?`${b.s} is open now. The bot answers anyway`:`${b.s} is closed now. The bot is still answering`;s.append(d,t);
+ $('feat').innerHTML=(den?[
+ ['Answers 24×7','Timings, location, treatments and what to expect, on WhatsApp and your website.'],
+ ['Books appointments','Collects name, phone, day and time, and sends it to your phone instantly.'],
+ ['Handles tooth-pain enquiries','Spots urgent cases, marks them priority and gives basic safety advice.'],
+ ['Speaks your patients’ language','English, Telugu, Kannada or Hindi replies, set up for your area.']]:[
+ ['Answers parents and students 24×7','Courses, batch timings, location and how admissions work.'],
+ ['Books free demo classes','Collects name, phone, course and preferred day, and sends it to you.'],
+ ['Never loses an enquiry','Anything it can’t answer becomes a lead with a phone number, not a missed call.'],
+ ['Speaks their language','English, Telugu, Kannada or Hindi replies, set up for your area.']]).map(f=>`<div class="f"><h3>${f[0]}</h3><p>${f[1]}</p></div>`).join('');
+ $('msgs').innerHTML='';renderStats();renderLeads();
+ if(!o)stats.a=1;
+ bot(den?`Hello! 👋 Welcome to ${b.n}.\nI can tell you our timings, treatments and location, or book an appointment for you. How can I help?`:`Hello! 👋 Welcome to ${b.n}.\nI can tell you about our courses, batch timings and location, or book a free demo class. How can I help?`,main());
+ renderStats();
+}
+const main=()=>b.k==='dental'?['Book appointment','Timings','Treatments','Cost','I have tooth pain','Location']:['Book demo class','Courses','Batch timings','Fees','Location'];
+
+function add(text,who){const m=document.createElement('div');m.className='m '+who;m.textContent=text;const t=document.createElement('time');t.textContent=clock();m.append(t);$('msgs').append(m);$('msgs').scrollTop=1e6}
+function chips(list){$('chips').innerHTML='';(list||[]).forEach(c=>{const x=document.createElement('button');x.type='button';x.textContent=c;x.onclick=()=>send(c);$('chips').append(x)})}
+let busy=false;
+function bot(text,ch){busy=true;chips([]);const ty=document.createElement('div');ty.className='typing';ty.innerHTML='<i></i><i></i><i></i>';$('msgs').append(ty);$('msgs').scrollTop=1e6;
+ setTimeout(()=>{ty.remove();add(text,'b');chips(ch);busy=false},Math.min(1400,500+text.length*6))}
+
+function topic(t){topics[t]=(topics[t]||0)+1;if(!asked.includes(t))asked.push(t);renderBars()}
+function renderBars(){const e=Object.entries(topics).sort((a,b)=>b[1]-a[1]);if(!e.length)return;const mx=e[0][1];
+ $('bars').innerHTML=e.slice(0,6).map(([k,v])=>`<div class="bar1"><div class="t"><span>${k}</span><span>${v}</span></div><div class="tr"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}
+function renderStats(){$('sQ').textContent=stats.q;$('sL').textContent=stats.l;$('sA').textContent=stats.a}
+const leads=[];
+function renderLeads(){const el=$('leads');if(!leads.length){if(!el.querySelector('.empty'))el.innerHTML='<div class="empty">Book an appointment in the chat, or ask something the bot can’t answer. The enquiry appears here, with a summary of what the customer asked.</div>';return}
+ el.innerHTML='';leads.slice().reverse().forEach(l=>{const c=document.createElement('div');c.className='lead';
+ const r=document.createElement('div');r.className='r';const n=document.createElement('b');n.textContent=l.name+' · '+l.phone;const g=document.createElement('span');g.className='tag'+(l.urgent?' u':'');g.textContent=l.urgent?'Urgent':l.type;r.append(n,g);
+ const p=document.createElement('p');p.textContent=l.detail;const p2=document.createElement('p');p2.textContent='Asked about: '+(l.asked.join(', ')||'—');
+ const s=document.createElement('div');s.className='sent';s.textContent='✓ Sent to owner’s WhatsApp at '+l.time;c.append(r,p,p2,s);el.append(c)})}
+leads.length=0;
+
+function has(t,w){return w.some(x=>t.includes(x))}
+function slots(d){const h=b.h[d];if(!h)return[];let o=h[0],c=h[1];if(o===0&&c===1440){o=540;c=1200}const out=[];for(let m=Math.ceil((o+30)/60)*60;m<=c-60&&out.length<6;m+=60){out.push(fmt(m))}return out}
+function dayOpts(){const t=now();const out=[];for(let i=0;i<4&&out.length<3;i++){const d=(t.d+i)%7;if(!b.h[d])continue;if(i===0&&!slots(d).some((s,j)=>true))continue;out.push(i===0?'Today':i===1?'Tomorrow':DAYS[d])}return out}
+function dayIdx(txt){const t=now(),x=txt.toLowerCase();if(x.includes('today'))return t.d;if(x.includes('tomorrow'))return(t.d+1)%7;const i=DAYS.findIndex(d=>x.includes(d.toLowerCase().slice(0,3)));return i}
+
+function startBook(reason,urgent){flow='name';lead={type:b.k==='dental'?'Appointment':'Demo class',detail:reason||'',urgent:!!urgent};
+ bot(b.k==='dental'?'Sure, I’ll book that for you. May I have the patient’s name?':'Great, let’s book a free demo class. What is the student’s name?',[])}
+function startLead(q){flow='name';lead={type:'Question',detail:'Asked: “'+q+'”'};bot('Good question. I’ll get the right person from the team to answer you. May I have your name?',[])}
+
+function inFlow(t){
+ if(flow==='name'){if(t.trim().length<2){bot('Please type the name.',[]);return}lead.name=t.trim().slice(0,40);flow='phone';bot(`Thanks, ${lead.name}. What’s your mobile number? The team will confirm on WhatsApp.`,[]);return}
+ if(flow==='phone'){const d=t.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');if(!/^[6-9]\d{9}$/.test(d)){bot('That doesn’t look like a 10-digit mobile number. Could you check it?',[]);return}
+  lead.phone=d.slice(0,5)+' '+d.slice(5);
+  if(lead.type==='Question'){finish();return}
+  if(b.k==='coach'){flow='course';bot('Which course are you interested in?',b.sv.slice(0,5));return}
+  flow='day';bot('Which day suits you?',dayOpts());return}
+ if(flow==='course'){lead.detail=(lead.detail?lead.detail+' · ':'')+'Course: '+t.slice(0,60);flow='day';bot('Which day would you like the demo class?',dayOpts());return}
+ if(flow==='day'){const d=dayIdx(t);if(d<0){bot('Please pick one of these days.',dayOpts());return}
+  if(!b.h[d]){bot(`Sorry, we’re closed on ${DAYS[d]}. Please pick another day.`,dayOpts());return}
+  let s=slots(d);if(t.toLowerCase().includes('today')){const n=now().m;s=s.filter(x=>{const[hm,ap]=x.split(' ');let[h,m]=hm.split(':').map(Number);h=h%12+(ap==='PM'?12:0);return h*60+(m||0)>n+30})}
+  if(!s.length){bot('No slots left that day. Please choose another day.',dayOpts().filter(x=>x!=='Today'));return}
+  lead.day=t.toLowerCase().includes('today')?'Today':t.toLowerCase().includes('tomorrow')?'Tomorrow':DAYS[d];flow='time';bot(`Free slots, ${lead.day}:`,s);return}
+ if(flow==='time'){lead.when=lead.day+', '+t.trim().slice(0,20);finish();return}
+}
+function finish(){flow=null;stats.l++;lead.asked=asked.slice();lead.time=clock();
+ if(lead.when)lead.detail=(lead.detail?lead.detail+' · ':'')+lead.type+': '+lead.when;
+ leads.push(Object.assign({},lead));renderLeads();renderStats();
+ if(lead.type==='Question')bot(`Thank you, ${lead.name}. I’ve passed your question to the team, and they’ll message you on WhatsApp soon.`,main());
+ else bot(`Done ✓ ${lead.type} requested for ${lead.when}.\nName: ${lead.name}\nThe ${b.s} team will confirm on WhatsApp shortly.${b.k==='dental'?'\nPlease carry any old X-rays or reports if you have them.':''}`,main())}
+
+function answer(q){const t=q.toLowerCase(),den=b.k==='dental',d=now().d;
+ if(/[ఀ-౿ऀ-ॿಀ-೿]/.test(q)){topic('Other languages');return bot('నమస్తే / नमस्ते / ನಮಸ್ಕಾರ 🙏\nThe live version replies fully in Telugu, Hindi or Kannada. In this demo I’ll continue in English. How can I help?',main())}
+ if(has(t,['earliest'])){topic('Tooth pain / urgent');return startBook('Tooth pain',true)}
+ if(has(t,['book','appoint','slot','visit','demo class','demo','join','admission','enrol','enroll','register'])){topic(den?'Booking':'Admissions / demo');return startBook()}
+ if(den&&has(t,['pain','ache','swell','bleed','broken','emergency','urgent','hurt','sensitiv'])){topic('Tooth pain / urgent');stats.q++;renderStats();
+  return bot(`I’m sorry you’re in pain. I’ll mark this as urgent for the doctor.\nUntil then: rinse with warm salt water and avoid very hot, cold or sweet food.\n⚠️ If you have swelling on your face with fever, or trouble breathing or swallowing, please go to the nearest hospital emergency now.\nShall I book the earliest slot?`,['Book earliest slot','Timings'])}
+ if(has(t,['time','timing','open','close','hour','when','sunday','today','batch'])){topic(den?'Timings':'Batch timings');stats.q++;renderStats();
+  const lines=DAYS.map((n,i)=>`${n.slice(0,3)}: ${hrs(b.h[i])}`).join('\n');
+  return bot(`${isOpen()?'We’re open right now.':'We’re closed right now, but you can still book here.'}\nToday (${DAYS[d]}): ${hrs(b.h[d])}\n\n${lines}${den?'':'\nExact batch times depend on the course. Want me to book a free demo class?'}`,den?['Book appointment','Location']:['Book demo class','Courses'])}
+ if(has(t,['where','location','address','direction','map','reach'])){topic('Location');stats.q++;renderStats();return bot(`We’re at ${b.area}.\nWould you like me to book a ${den?'visit':'demo class'}?`,den?['Book appointment','Timings']:['Book demo class','Batch timings'])}
+ if(has(t,['cost','price','fee','charge','how much','rate','expens','discount','emi'])){topic(den?'Cost':'Fees');stats.q++;renderStats();
+  return bot(den?`Treatment costs depend on your case. The doctor gives an exact estimate after a quick check-up, so there are no surprises.\nWould you like to book a consultation?`:`Fees depend on the course and batch you choose. The counsellor shares the exact fee and any offers during the free demo class.\nShall I book one for you?`,den?['Book appointment','Treatments']:['Book demo class','Courses'])}
+ if(has(t,['ehs','insurance','cghs','scheme','aarogya','health card'])){topic('Insurance / EHS');stats.q++;renderStats();
+  if(b.ehs)return bot('Yes, we treat patients under EHS. Please bring your EHS card and ID. Shall I book an appointment?',['Book appointment']);
+  return startLead(q)}
+ if(has(t,['treat','service','implant','brace','align','invisalign','root','rct','clean','filling','crown','extract','course','subject','class','ielts','jee','ssc','bank','gre','sat','sap','tuition','what do you'])){topic(den?'Treatments':'Courses');stats.q++;renderStats();
+  return bot(`${den?'Treatments we offer':'Courses we offer'}:\n• ${b.sv.join('\n• ')}\n\n${den?'Want to book a consultation?':'Want to try a free demo class?'}`,den?['Book appointment','Cost']:['Book demo class','Fees'])}
+ if(/\b(hi|hii|hello|hey|namaste|good morning|good evening)\b/.test(t)){return bot('Hello! How can I help you today?',main())}
+ if(/\b(thanks?|thank you|ok|okay|great)\b/.test(t)){return bot('You’re welcome! Anything else I can help with?',main())}
+ topic('Other questions');return startLead(q)}
+
+function send(text){if(busy||!text.trim())return;add(text.trim(),'u');if(!isOpen()&&stats.a===0)stats.a=1;
+ if(flow)return inFlow(text);answer(text)}
+$('form').addEventListener('submit',e=>{e.preventDefault();const v=$('q').value;$('q').value='';send(v)});
+sel.addEventListener('change',()=>{leads.length=0;load(sel.value);try{history.replaceState(null,'','#'+sel.value)}catch(e){location.hash=sel.value}});
+window.addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(B[k]&&k!==sel.value){leads.length=0;load(k)}});
+load(location.hash.slice(1)||'dental');
+}
+</script>
+</body>
+</html>
